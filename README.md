@@ -12,7 +12,7 @@ A simple desktop time tracking application for freelancers and side projects. Bu
 - **Invoice Management**: Create draft invoices from unbilled time entries with automatic numbering and status tracking
 - **Billing Status Tracking**: Time entries automatically track billing status (unbilled, in draft, invoiced)
 - **Dashboard**: Overview with weekly bar charts and key statistics
-- **Reporting**: Generate detailed reports by date range and project
+- **Reporting**: Generate detailed reports by quarters, months, calendar weeks or exact dates, and by project
 - **Export**: Export reports as CSV or JSON
 - **Multi-Language Support**: Available in English and German
 - **Dark/Light Theme**: Toggle between dark and light themes for comfortable viewing
@@ -159,7 +159,7 @@ This ensures your data is automatically backed up to the cloud.
 ### Generating Reports
 
 1. Navigate to **Reports**
-2. Select date range
+2. Select a date range: quarters, months or calendar weeks (several possible), or exact dates
 3. Optionally filter by specific projects
 4. Click **Generate Report**
 5. Export as CSV or JSON if needed

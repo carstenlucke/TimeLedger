@@ -239,9 +239,22 @@ Reports provide detailed analysis of time tracking data with flexible filtering 
 ### Report Filtering
 
 Reports can be filtered by:
-- **Date Range**: Start and end dates (defaults to current month)
+- **Date Range**: One of five modes (defaults to no restriction)
+  - **No Restriction**: All time entries are included
+  - **Quarter**, **Month**, **Calendar week**: One or more periods, with gaps and across years. The current period is preselected when no other selection exists
+  - **Exact dates**: A start and an end date, both inclusive
 - **Projects**: Include all or select specific projects
 - **Empty filter**: Includes all projects and data
+
+**Selecting several periods:**
+- Click a period to select or deselect it; Shift + click adds everything since the last clicked period
+- Click a quarter (Q1 to Q4) or a month name to select everything below or next to it
+- Use the arrows to switch years; the selection is kept
+- Each contiguous block is listed below the grid and can be removed there
+- The report contains one combined total for all selected periods
+- Calendar weeks follow ISO 8601 (Monday to Sunday) and belong to the month and year of their Thursday
+- When switching modes, the selection is carried over
+- With the keyboard, the arrow keys move between periods and Space or Enter selects
 
 ### Report Contents
 
