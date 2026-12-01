@@ -363,6 +363,11 @@ body {
   letter-spacing: 0.5px;
 }
 
+.sidebar-version {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
 /* Global Search - Sidebar */
 .global-search {
   padding: 0 10px 10px 10px;
