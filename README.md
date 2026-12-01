@@ -234,12 +234,27 @@ Creates a single Universal binary that runs on both Intel and Apple Silicon.
 
 ## Troubleshooting
 
+### macOS Blocks the Downloaded App
+
+The macOS builds are signed ad hoc but not notarized by Apple, so macOS blocks the first launch after a download:
+
+1. Move TimeLedger to the Applications folder and open it once, then dismiss the warning
+2. Open **System Settings → Privacy & Security** and click **Open Anyway** next to the message about TimeLedger (macOS 12 and earlier: **System Preferences → Security & Privacy → General**)
+3. Confirm that you want to open the app
+
+If macOS reports the app as damaged (e.g. v1.7.0), update to v1.7.1 or later, or remove the quarantine attribute:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/TimeLedger.app
+```
+
 ### Database Locked Error
 
 If you see a "database is locked" error:
-1. Close all instances of the app
-2. Delete the `-wal` and `-shm` files next to the database
-3. Restart the app
+1. Quit all instances of the app, including any that are still running in the background
+2. Reopen the app
+
+Do not delete the `-wal` and `-shm` files next to the database: they can contain saved entries that are not yet in the main database file.
 
 ### Backup Directory Not Found
 
@@ -250,9 +265,9 @@ If backups fail:
 
 ### App Won't Start
 
-1. Check the console for errors
-2. Delete the database and restart (creates fresh database)
-3. Restore from a backup if needed
+1. Check the console for errors and save the error message
+2. Keep the database and its `-wal` and `-shm` files in place
+3. [Open an issue on GitHub](https://github.com/carstenlucke/TimeLedger/issues) with the error message
 
 ## Contributing
 

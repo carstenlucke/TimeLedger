@@ -457,7 +457,7 @@ View application metadata:
 - **Backup directory not configured:** Select a backup directory in Settings to enable automatic backups
 - **Application performance:** Large databases (thousands of entries) may slow down. Consider archiving old data by exporting and deleting
 - **Lost data:** Restore from most recent backup in Settings. Application restart required after restore
-- **Database locked error:** Close all instances of the app, delete .db-wal and .db-shm files next to database, restart app
+- **Database locked error:** Quit all instances of the app and reopen it. Do not delete the `-wal` and `-shm` files next to the database, they can contain saved entries
 
 ### Advanced Usage
 

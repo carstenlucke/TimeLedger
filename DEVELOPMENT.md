@@ -401,9 +401,9 @@ SELECT * FROM time_entries;
 ### Common Issues
 
 **"Database is locked"**
-- Close all app instances
-- Delete WAL and SHM files
-- Restart app
+- Quit all app instances, including background processes
+- Reopen the app
+- Keep the WAL and SHM files: they can contain committed data
 
 **"Module not found"**
 - Clear node_modules: `rm -rf node_modules`
