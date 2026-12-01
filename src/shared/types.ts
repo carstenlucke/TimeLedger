@@ -19,6 +19,7 @@ export interface Project {
   client_name?: string; // Deprecated: kept for backward compatibility
   customer_id?: number;
   status: ProjectStatus;
+  is_favorite: number;
   created_at: string;
   updated_at: string;
 }
@@ -82,6 +83,7 @@ export interface ProjectInput {
   client_name?: string; // Deprecated: kept for backward compatibility
   customer_id?: number;
   status?: ProjectStatus;
+  is_favorite?: number;
 }
 
 export interface TimeEntryInput {

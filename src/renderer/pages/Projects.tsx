@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import type { Project, ProjectInput, TimeEntry, ProjectStatus, Customer } from '../../shared/types';
+import { Star } from 'lucide-react';
 import { useNotification } from '../context/NotificationContext';
 import { useI18n } from '../context/I18nContext';
 import { AppContext } from '../App';
 import { isTypingInInput, getModifierKey } from '../contexts/KeyboardShortcutContext';
+import { FavoriteStar } from '../components/FavoriteStar';
 import { useSortableData, SortableHeader, SortableColumnConfig } from '../components/SortableTable';
 
 const Projects: React.FC = () => {
@@ -181,6 +183,22 @@ const Projects: React.FC = () => {
     });
   };
 
+  const handleToggleFavorite = async (project: Project) => {
+    const previous = project.is_favorite;
+    const next = previous ? 0 : 1;
+    const applyFavorite = (value: number) =>
+      setProjects((prev) => prev.map((p) => (p.id === project.id ? { ...p, is_favorite: value } : p)));
+
+    applyFavorite(next);
+    try {
+      await window.api.project.update(project.id, { is_favorite: next });
+    } catch (error) {
+      console.error('Failed to update favorite:', error);
+      applyFavorite(previous);
+      showNotification(t.notifications.saveFailed, 'error');
+    }
+  };
+
   const handleAddNew = () => {
     setEditingProject(null);
     setFormData({ name: '', hourly_rate: undefined, client_name: '', customer_id: undefined, status: 'active' });
@@ -318,7 +336,16 @@ const Projects: React.FC = () => {
     return haystack.includes(query);
   });
 
+  // Negate the flag so that the first click on the star column lists favorites first
+  const getSortValue = (project: Project, key: keyof Project) =>
+    key === 'is_favorite' ? -(project.is_favorite || 0) : project[key];
+
   const projectColumns: SortableColumnConfig<Project>[] = [
+    {
+      key: 'is_favorite',
+      label: <Star size={14} role="img" aria-label={t.projectPicker.favorite} />,
+      headerStyle: { width: '56px' },
+    },
     { key: 'name', label: t.projects.projectName },
     { key: 'client_name', label: t.projects.client },
     { key: 'hourly_rate', label: t.projects.hourlyRate },
@@ -327,7 +354,8 @@ const Projects: React.FC = () => {
 
   const { sortedItems: sortedProjects, sortConfig, handleSort } = useSortableData(
     filteredProjects,
-    { key: 'name', direction: 'asc' }
+    { key: 'name', direction: 'asc' },
+    getSortValue
   );
 
   if (isLoading) {
@@ -405,6 +433,13 @@ const Projects: React.FC = () => {
                 <tbody>
                   {sortedProjects.map((project) => (
                     <tr key={project.id} onDoubleClick={() => handleEdit(project)}>
+                      <td className="favorite-cell">
+                        <FavoriteStar
+                          isFavorite={!!project.is_favorite}
+                          projectName={project.name}
+                          onToggle={() => handleToggleFavorite(project)}
+                        />
+                      </td>
                       <td>
                         <span
                           onClick={() => handleProjectClick(project)}

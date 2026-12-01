@@ -1579,3 +1579,293 @@ table td input[type="checkbox"] {
   background: rgba(245, 158, 11, 0.1);
   color: #F59E0B;
 }
+
+/* ===== Project Picker & Favorites ===== */
+:root {
+  --favorite-star: color-mix(in srgb, var(--accent-yellow) 78%, var(--text-primary));
+}
+
+/* Yellow is too pale on bright backgrounds */
+[data-theme="light"] {
+  --favorite-star: color-mix(in srgb, var(--accent-yellow) 70%, var(--text-primary));
+}
+
+[data-theme="lavender"],
+[data-theme="mint"] {
+  --favorite-star: color-mix(in srgb, var(--accent-yellow) 40%, var(--text-primary));
+}
+
+[data-theme="peach"] {
+  --favorite-star: color-mix(in srgb, var(--accent-yellow) 15%, var(--text-primary));
+}
+
+.favorite-star {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.favorite-star svg {
+  opacity: 0.6;
+}
+
+.favorite-star:hover {
+  background-color: var(--hover-overlay);
+  color: var(--favorite-star);
+}
+
+.favorite-star:hover svg,
+.project-picker-option.active .favorite-star svg {
+  opacity: 1;
+}
+
+.favorite-star[aria-pressed="true"] {
+  color: var(--favorite-star);
+}
+
+.favorite-star[aria-pressed="true"] svg {
+  fill: currentColor;
+  opacity: 1;
+}
+
+.favorite-star:focus-visible,
+.project-chip:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+table td.favorite-cell {
+  padding: 0 0 0 8px;
+}
+
+.project-picker {
+  position: relative;
+}
+
+.form-group .project-picker-input {
+  padding-right: 40px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.form-group .project-picker.has-status .project-picker-input {
+  padding-right: 160px;
+}
+
+.form-group .project-picker.open .project-picker-input {
+  cursor: text;
+}
+
+.form-group .project-picker-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.project-picker-status {
+  position: absolute;
+  top: 0;
+  right: 36px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.project-picker-caret {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  margin-top: -10px;
+  color: var(--text-primary);
+  pointer-events: none;
+  transition: transform 0.15s;
+}
+
+.project-picker.open .project-picker-caret {
+  transform: rotate(180deg);
+}
+
+.project-picker-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-secondary);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  z-index: 20;
+  scroll-margin-bottom: 8px;
+}
+
+.project-picker-list {
+  position: relative;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-bottom: 6px;
+}
+
+.project-picker-section {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px 6px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.project-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 12px 0 6px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  scroll-margin-top: 34px;
+}
+
+.project-picker-option.active {
+  background-color: color-mix(in srgb, var(--accent-blue) 20%, transparent);
+}
+
+.project-picker-name,
+.project-picker-customer {
+  line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-picker-name {
+  font-weight: 500;
+}
+
+.project-picker-customer {
+  flex: 1;
+  min-width: 40px;
+  margin-left: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.project-picker-option mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.project-picker-option .status-badge-small {
+  flex: none;
+}
+
+/* Blend with the text color to stay legible on every theme's popover and field */
+.project-picker .status-paused,
+.project-chip:not(.selected) .status-paused {
+  color: color-mix(in srgb, #F59E0B 45%, var(--text-primary));
+}
+
+.project-picker .status-completed,
+.project-chip:not(.selected) .status-completed {
+  color: color-mix(in srgb, #3B82F6 45%, var(--text-primary));
+}
+
+.project-picker-check {
+  flex: none;
+  margin-left: 8px;
+  visibility: hidden;
+}
+
+.project-picker-option[aria-selected="true"] .project-picker-check {
+  visibility: visible;
+}
+
+.project-picker-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.project-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.project-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.project-chip:hover {
+  border-color: var(--accent-blue);
+}
+
+.project-chip svg {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.project-chip.favorite svg {
+  color: var(--favorite-star);
+  fill: currentColor;
+}
+
+.project-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-chip .status-badge-small {
+  flex: none;
+}
+
+.project-chip.selected {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: var(--bg-primary);
+}
+
+/* The pastel accent is too pale for light text */
+[data-theme="lavender"] .project-chip.selected,
+[data-theme="mint"] .project-chip.selected,
+[data-theme="peach"] .project-chip.selected {
+  color: var(--text-primary);
+}
+
+.project-chip.selected svg,
+.project-chip.selected .status-badge-small {
+  color: inherit;
+}
+
+.project-chip.selected .status-badge-small {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}

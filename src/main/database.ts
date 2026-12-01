@@ -122,6 +122,10 @@ export class DatabaseManager {
       updates.push('status = ?');
       values.push(input.status);
     }
+    if (input.is_favorite !== undefined) {
+      updates.push('is_favorite = ?');
+      values.push(input.is_favorite);
+    }
 
     updates.push("updated_at = datetime('now')");
     values.push(id);

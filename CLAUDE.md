@@ -33,7 +33,7 @@ Renderer (src/renderer/)       ← React UI, Vite-bundled
 - **ipc-handlers.ts** — Maps `IPC_CHANNELS` constants to `DatabaseManager` methods via `ipcMain.handle()`.
 - **backup.ts** — `BackupManager`: hourly auto-backup (only if data changed), restore, cloud folder support.
 - **export.ts** — `ExportManager`: CSV (semicolon-delimited) and JSON export.
-- **migrations/** — Versioned schema migrations (v1–v8), auto-run on startup via `MigrationRunner`.
+- **migrations/** — Versioned schema migrations (v1–v9), auto-run on startup via `MigrationRunner`.
 
 ### Renderer (`src/renderer/`)
 

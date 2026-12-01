@@ -87,6 +87,7 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({ is
         { keys: ['F'], description: t.shortcuts.focusSearch },
         { keys: [modifierKey, 'N'], description: t.shortcuts.addNew },
         { keys: [modifierKey, t.shortcuts.enter], description: t.shortcuts.submitForm },
+        { keys: [modifierKey, 'D'], description: t.shortcuts.toggleFavorite },
       ],
     },
     {
