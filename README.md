@@ -234,6 +234,20 @@ Creates a single Universal binary that runs on both Intel and Apple Silicon.
 
 ## Troubleshooting
 
+### macOS Blocks the Downloaded App
+
+The macOS builds are signed ad hoc but not notarized by Apple, so macOS blocks the first launch after a download:
+
+1. Move TimeLedger to the Applications folder and open it once, then dismiss the warning
+2. Open **System Settings → Privacy & Security** and click **Open Anyway** next to the message about TimeLedger
+3. Confirm that you want to open the app
+
+If macOS reports the app as damaged (e.g. v1.7.0), update to v1.7.1 or later, or remove the quarantine attribute:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/TimeLedger.app
+```
+
 ### Database Locked Error
 
 If you see a "database is locked" error:
