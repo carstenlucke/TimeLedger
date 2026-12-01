@@ -121,8 +121,7 @@ export interface DateRange {
 }
 
 export interface ReportFilter {
-  start_date?: string;
-  end_date?: string;
+  date_ranges?: DateRange[]; // undefined = keine Einschränkung, [] = keine Treffer
   project_ids?: number[];
 }
 

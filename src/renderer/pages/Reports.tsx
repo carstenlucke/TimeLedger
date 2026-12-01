@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import type { Project, ProjectReport, ReportFilter, ExportFormat, ProjectStatus } from '../../shared/types';
 import { useNotification } from '../context/NotificationContext';
 import { useI18n } from '../context/I18nContext';
-import { LocalizedDateInput } from '../components/LocalizedDateInput';
+import { PeriodSelector } from '../components/PeriodSelector';
+import { EMPTY_SELECTION, isSelectionValid, PeriodSelection, toDateRanges } from '../utils/periods';
 
 const Reports: React.FC = () => {
   const { showNotification } = useNotification();
@@ -11,12 +12,7 @@ const Reports: React.FC = () => {
   const [report, setReport] = useState<ProjectReport[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(false);
-  const [useDateFilter, setUseDateFilter] = useState(false);
-  const [filter, setFilter] = useState<ReportFilter>({
-    start_date: '',
-    end_date: '',
-    project_ids: undefined,
-  });
+  const [selection, setSelection] = useState<PeriodSelection>(EMPTY_SELECTION);
   const [selectedProjects, setSelectedProjects] = useState<number[]>([]);
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
 
@@ -38,8 +34,7 @@ const Reports: React.FC = () => {
     try {
       setIsLoading(true);
       const filterToUse: ReportFilter = {
-        start_date: useDateFilter ? filter.start_date : undefined,
-        end_date: useDateFilter ? filter.end_date : undefined,
+        date_ranges: toDateRanges(selection),
         project_ids: selectedProjects.length > 0 ? selectedProjects : undefined,
       };
       const data = await window.api.report.generate(filterToUse);
@@ -121,74 +116,10 @@ const Reports: React.FC = () => {
           marginBottom: '20px',
           border: '1px solid var(--border-secondary)',
         }}>
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label style={{ fontSize: '15px', fontWeight: '600', marginBottom: '12px', display: 'block' }}>
-              {t.reports.dateRange}
-            </label>
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '180px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '500', marginBottom: 0, visibility: 'hidden' }}>
-                  {/* Invisible label for alignment */}
-                </label>
-                <button
-                  type="button"
-                  className={!useDateFilter ? 'btn btn-primary' : 'btn btn-secondary'}
-                  onClick={() => {
-                    setUseDateFilter(false);
-                    setFilter({ ...filter, start_date: '', end_date: '' });
-                  }}
-                  style={{ width: '100%' }}
-                >
-                  {t.reports.noRestriction}
-                </button>
-              </div>
-
-              {useDateFilter && (
-                <>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '200px' }}>
-                    <label htmlFor="start_date" style={{ marginBottom: 0, fontSize: '13px', fontWeight: '500' }}>
-                      {t.reports.startDate}
-                    </label>
-                    <LocalizedDateInput
-                      id="start_date"
-                      value={filter.start_date || ''}
-                      onChange={(value) => setFilter({ ...filter, start_date: value })}
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '200px' }}>
-                    <label htmlFor="end_date" style={{ marginBottom: 0, fontSize: '13px', fontWeight: '500' }}>
-                      {t.reports.endDate}
-                    </label>
-                    <LocalizedDateInput
-                      id="end_date"
-                      value={filter.end_date || ''}
-                      onChange={(value) => setFilter({ ...filter, end_date: value })}
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                </>
-              )}
-
-              {!useDateFilter && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    setUseDateFilter(true);
-                    setFilter({
-                      ...filter,
-                      start_date: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-                      end_date: new Date().toISOString().split('T')[0],
-                    });
-                  }}
-                  style={{ minWidth: '180px' }}
-                >
-                  {t.reports.dateRange}
-                </button>
-              )}
-            </div>
-          </div>
+          <h3 style={{ fontSize: '15px', fontWeight: '600', marginTop: 0, marginBottom: '12px' }}>
+            {t.reports.dateRange}
+          </h3>
+          <PeriodSelector value={selection} onChange={setSelection} />
         </div>
 
         {/* Project Filter Section */}
@@ -281,7 +212,11 @@ const Reports: React.FC = () => {
         )}
 
         <div className="btn-group">
-          <button className="btn btn-primary" onClick={handleGenerateReport} disabled={isLoading}>
+          <button
+            className="btn btn-primary"
+            onClick={handleGenerateReport}
+            disabled={isLoading || !isSelectionValid(selection)}
+          >
             {isLoading ? t.common.loading : t.reports.generate}
           </button>
           {hasGenerated && (
