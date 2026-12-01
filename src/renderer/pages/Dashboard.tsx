@@ -7,6 +7,7 @@ import { AppContext } from '../App';
 import WeeklyBarChart, { WeekData } from '../components/WeeklyBarChart';
 import WeekDetailDrawer from '../components/WeekDetailDrawer';
 import DashboardStats from '../components/DashboardStats';
+import { toIsoDate } from '../utils/dates';
 
 // Color palette for projects
 const PROJECT_COLORS = [
@@ -158,10 +159,10 @@ const Dashboard: React.FC = () => {
     const weekNumber = Math.ceil((((tempDate.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
 
     return {
-      startDate: monday.toISOString().split('T')[0],
-      endDate: sunday.toISOString().split('T')[0],
+      startDate: toIsoDate(monday),
+      endDate: toIsoDate(sunday),
       weekNumber,
-      year: monday.getFullYear(),
+      year: tempDate.getFullYear(), // the Thursday determines the ISO week year
     };
   };
 
@@ -182,7 +183,7 @@ const Dashboard: React.FC = () => {
     const end = new Date(lastWeek.endDate + 'T00:00:00');
 
     while (current <= end) {
-      const weekInfo = getWeekForDate(current.toISOString().split('T')[0]);
+      const weekInfo = getWeekForDate(toIsoDate(current));
       weeks.push(weekInfo);
       current.setDate(current.getDate() + 7);
     }

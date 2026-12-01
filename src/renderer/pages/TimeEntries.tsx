@@ -9,6 +9,7 @@ import { LocalizedDateInput } from '../components/LocalizedDateInput';
 import { DurationPicker } from '../components/DurationPicker';
 import { ProjectPicker } from '../components/ProjectPicker';
 import { useSortableData, SortableHeader, SortableColumnConfig } from '../components/SortableTable';
+import { toIsoDate } from '../utils/dates';
 
 interface TimeEntriesProps {
   initialProjectFilter?: number;
@@ -55,7 +56,7 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   const [selectedEntries, setSelectedEntries] = useState<Set<number>>(new Set());
   const [formData, setFormData] = useState<TimeEntryInput>({
     project_id: 0,
-    date: new Date().toISOString().split('T')[0],
+    date: toIsoDate(new Date()),
     start_time: '',
     end_time: '',
     duration_minutes: undefined,
@@ -228,7 +229,7 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   const resetForm = () => {
     setFormData({
       project_id: defaultProjectId,
-      date: new Date().toISOString().split('T')[0],
+      date: toIsoDate(new Date()),
       start_time: '',
       end_time: '',
       duration_minutes: undefined,

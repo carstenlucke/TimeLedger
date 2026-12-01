@@ -5,6 +5,7 @@ import type { Invoice, InvoiceWithEntries, InvoiceType, InvoiceInput } from '../
 import { isTypingInInput, getModifierKey } from '../contexts/KeyboardShortcutContext';
 import { LocalizedDateInput } from '../components/LocalizedDateInput';
 import { useSortableData, SortableHeader, SortableColumnConfig } from '../components/SortableTable';
+import { toIsoDate } from '../utils/dates';
 
 const DEFAULT_TAX_RATE = '19';
 
@@ -34,7 +35,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ initialInvoiceId }) => {
 
   const [formData, setFormData] = useState({
     invoice_number: '',
-    invoice_date: new Date().toISOString().split('T')[0],
+    invoice_date: toIsoDate(new Date()),
     notes: '',
     type: 'internal' as InvoiceType,
     external_invoice_number: '',
@@ -213,7 +214,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ initialInvoiceId }) => {
     setSelectedInvoice(null);
     setFormData({
       invoice_number: generatedNumber,
-      invoice_date: new Date().toISOString().split('T')[0],
+      invoice_date: toIsoDate(new Date()),
       notes: '',
       type: 'internal',
       external_invoice_number: '',
