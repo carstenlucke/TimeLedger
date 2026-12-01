@@ -19,7 +19,7 @@
 TimeLedger is not notarized by Apple, so macOS blocks the first launch after a download:
 
 1. Move TimeLedger to the Applications folder and open it once, then dismiss the warning
-2. Open **System Settings → Privacy & Security** and click **Open Anyway** next to the message about TimeLedger
+2. Open **System Settings → Privacy & Security** and click **Open Anyway** next to the message about TimeLedger (macOS 12 and earlier: **System Preferences → Security & Privacy → General**)
 3. Confirm that you want to open the app
 
 ### Windows
