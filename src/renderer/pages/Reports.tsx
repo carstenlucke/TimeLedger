@@ -11,10 +11,18 @@ const Reports: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [report, setReport] = useState<ProjectReport[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasGenerated, setHasGenerated] = useState(false);
+  const [reportKey, setReportKey] = useState<string | null>(null); // Filter des angezeigten Berichts
   const [selection, setSelection] = useState<PeriodSelection>(EMPTY_SELECTION);
   const [selectedProjects, setSelectedProjects] = useState<number[]>([]);
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
+
+  const filterKey = JSON.stringify([
+    toDateRanges(selection),
+    [...selectedProjects].sort((a, b) => a - b),
+    statusFilter,
+  ]);
+  const hasGenerated = reportKey !== null;
+  const isOutdated = hasGenerated && reportKey !== filterKey;
 
   useEffect(() => {
     loadProjects();
@@ -49,7 +57,8 @@ const Reports: React.FC = () => {
       }
 
       setReport(filteredData);
-      setHasGenerated(true);
+      // Stand beim Start: die Filter lassen sich während des Ladens ändern
+      setReportKey(filterKey);
       showNotification(t.notifications.success, 'success');
     } catch (error) {
       console.error('Failed to generate report:', error);
@@ -60,6 +69,11 @@ const Reports: React.FC = () => {
   };
 
   const handleExport = async (format: ExportFormat) => {
+    if (isOutdated) {
+      showNotification(t.reports.reportOutdated, 'warning');
+      return;
+    }
+
     if (report.length === 0) {
       showNotification(t.reports.noData, 'warning');
       return;
@@ -221,13 +235,20 @@ const Reports: React.FC = () => {
           </button>
           {hasGenerated && (
             <>
-              <button className="btn btn-success" onClick={() => handleExport('csv')}>
+              <button className="btn btn-success" onClick={() => handleExport('csv')} disabled={isOutdated}>
                 {t.reports.exportCSV}
               </button>
-              <button className="btn btn-success" onClick={() => handleExport('json')}>
+              <button className="btn btn-success" onClick={() => handleExport('json')} disabled={isOutdated}>
                 {t.reports.exportJSON}
               </button>
             </>
+          )}
+        </div>
+        <div role="status">
+          {isOutdated && (
+            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '12px 0 0' }}>
+              {t.reports.reportOutdated}
+            </p>
           )}
         </div>
       </div>

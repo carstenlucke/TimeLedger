@@ -220,6 +220,7 @@ export const en = {
     clearSelection: 'Clear selection',
     removePeriod: 'remove',
     selectWhole: 'select all',
+    reportOutdated: 'The filters have changed. Generate the report again to export it.',
   },
 
   // Invoices

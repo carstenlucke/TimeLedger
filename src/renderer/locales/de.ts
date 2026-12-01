@@ -222,6 +222,7 @@ export const de: TranslationKeys = {
     clearSelection: 'Auswahl aufheben',
     removePeriod: 'entfernen',
     selectWhole: 'ganz auswählen',
+    reportOutdated: 'Die Filter wurden geändert. Erstellen Sie den Bericht neu, um ihn zu exportieren.',
   },
 
   // Invoices
