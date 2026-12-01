@@ -1579,3 +1579,363 @@ table td input[type="checkbox"] {
   background: rgba(245, 158, 11, 0.1);
   color: #F59E0B;
 }
+
+/* Period selector (Reports) */
+.period-selector {
+  --period-pick: color-mix(in srgb, var(--accent-blue) 26%, var(--bg-secondary));
+  --period-ring: color-mix(in srgb, var(--accent-blue) 60%, var(--text-primary));
+  container-type: inline-size;
+}
+
+.period-selector button {
+  font-family: inherit;
+}
+
+/* Mode bar */
+.period-modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  max-width: 100%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+}
+
+.period-modes button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.period-modes button:hover {
+  background: var(--hover-overlay);
+  color: var(--text-primary);
+}
+
+.period-modes button[aria-checked="true"] {
+  background: var(--period-pick);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--period-ring);
+}
+
+/* Year and quick selection */
+.period-yearbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 20px 0 12px;
+}
+
+.period-year {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -6px;
+}
+
+.period-year output {
+  min-width: 56px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.period-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.period-icon-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.period-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.period-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.period-quick button {
+  padding: 6px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.period-quick button:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+
+/* Year grid: four quarter columns with three month rows each. Identical in all
+   three modes so that nothing jumps when switching. */
+.period-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.period-quarter {
+  display: grid;
+  grid-template-rows: 18px repeat(3, 38px);
+  gap: 6px;
+  min-width: 0;
+}
+
+.period-head {
+  justify-self: start;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.period-head:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.period-weeks {
+  display: grid;
+  grid-template-columns: 32px repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  align-items: stretch;
+}
+
+.period-weeks > .period-head {
+  align-self: center;
+  padding: 8px 6px;
+}
+
+.period-cell {
+  position: relative;
+  min-width: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.period-cell:hover {
+  box-shadow: inset 0 0 0 1.5px var(--border-secondary);
+}
+
+.period-cell[aria-pressed="true"] {
+  background: var(--period-pick);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--period-ring);
+}
+
+.period-cell-future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-primary);
+  color: var(--text-secondary);
+}
+
+.period-cell-future[aria-pressed="true"] {
+  background: var(--period-pick);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 2px var(--period-ring);
+}
+
+/* Current period: line at the bottom edge */
+.period-cell-now::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 14px;
+  height: 2px;
+  margin-left: -7px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.period-cell-month {
+  text-align: left;
+  padding: 0 12px;
+}
+
+.period-cell-month.period-cell-now::after {
+  left: 12px;
+  margin-left: 0;
+}
+
+.period-cell-quarter {
+  grid-row: 1 / -1;
+  text-align: left;
+  padding: 0 16px;
+}
+
+.period-cell-title {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.period-cell-months {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.period-cell-quarter.period-cell-now::after {
+  left: 16px;
+  bottom: calc(50% - 40px);
+  width: 20px;
+  margin-left: 0;
+}
+
+/* Exact dates */
+.period-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.period-dates .form-group {
+  width: 200px;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+.period-dates label {
+  font-size: 13px;
+}
+
+/* Result line */
+.period-resolved {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.period-resolved b {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-right: 10px;
+}
+
+.period-runs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.period-run {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px 2px 12px;
+  border-radius: 5px;
+  background: var(--bg-tertiary);
+}
+
+.period-run .period-icon-btn {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+}
+
+.period-run .period-icon-btn:hover {
+  background: var(--hover-overlay);
+}
+
+.period-link {
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.period-link:hover {
+  color: var(--text-primary);
+}
+
+.period-selector :focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+@container (max-width: 700px) {
+  .period-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .period-quick {
+    margin-left: 0;
+  }
+
+  .period-hint {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+@container (max-width: 400px) {
+  .period-grid-weeks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .period-quarter {
+    grid-template-rows: 18px repeat(3, 36px);
+  }
+
+  .period-grid {
+    gap: 12px;
+  }
+
+  .period-cell-quarter {
+    padding: 0 12px;
+  }
+}
