@@ -7,6 +7,7 @@ import type {
   TimeEntry,
   ProjectInput,
   TimeEntryInput,
+  DateRange,
   ReportFilter,
   ProjectReport,
   AppSettings,
@@ -475,8 +476,25 @@ export class DatabaseManager {
   }
 
   // Reporting methods
+
+  /**
+   * Baut die Datumsbedingung für Berichte. Die äußere Klammer hält die
+   * OR-Verknüpfung von der vorangehenden Bedingung getrennt.
+   */
+  private buildDateRangeClause(
+    column: 'te.date' | 'date',
+    ranges?: DateRange[]
+  ): { sql: string; params: string[] } {
+    if (ranges === undefined) return { sql: '', params: [] };
+    if (ranges.length === 0) return { sql: ' AND 0', params: [] };
+    return {
+      sql: ` AND (${ranges.map(() => `(${column} >= ? AND ${column} <= ?)`).join(' OR ')})`,
+      params: ranges.flatMap((r) => [r.start_date, r.end_date]),
+    };
+  }
+
   public generateReport(filter: ReportFilter): ProjectReport[] {
-    const { start_date, end_date, project_ids } = filter;
+    const { date_ranges, project_ids } = filter;
 
     // Build query based on whether date filtering is enabled
     let query = `
@@ -492,11 +510,10 @@ export class DatabaseManager {
 
     const params: any[] = [];
 
-    // Add date filtering if provided
-    if (start_date && end_date) {
-      query += ' AND te.date >= ? AND te.date <= ?';
-      params.push(start_date, end_date);
-    }
+    // Add date filtering if provided (part of the JOIN condition, so projects without entries remain)
+    const joinClause = this.buildDateRangeClause('te.date', date_ranges);
+    query += joinClause.sql;
+    params.push(...joinClause.params);
 
     // Add project filtering if provided
     if (project_ids && project_ids.length > 0) {
@@ -518,10 +535,9 @@ export class DatabaseManager {
       let entriesQuery = 'SELECT * FROM time_entries WHERE project_id = ?';
       const entriesParams: any[] = [row.project_id];
 
-      if (start_date && end_date) {
-        entriesQuery += ' AND date >= ? AND date <= ?';
-        entriesParams.push(start_date, end_date);
-      }
+      const entriesClause = this.buildDateRangeClause('date', date_ranges);
+      entriesQuery += entriesClause.sql;
+      entriesParams.push(...entriesClause.params);
 
       entriesQuery += ' ORDER BY date DESC, start_time DESC';
 

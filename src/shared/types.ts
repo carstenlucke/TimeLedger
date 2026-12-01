@@ -115,9 +115,13 @@ export interface InvoiceInput {
 }
 
 // Reporting types
+export interface DateRange {
+  start_date: string; // YYYY-MM-DD, einschließlich
+  end_date: string; // YYYY-MM-DD, einschließlich
+}
+
 export interface ReportFilter {
-  start_date?: string;
-  end_date?: string;
+  date_ranges?: DateRange[]; // undefined = keine Einschränkung, [] = keine Treffer
   project_ids?: number[];
 }
 
