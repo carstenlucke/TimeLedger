@@ -239,17 +239,18 @@ export function changeMode(
     return { ...selection, mode, custom };
   }
 
+  // Quelle ist die Periodenauswahl, sonst der tagesgenaue Zeitraum. Er wird danach
+  // geleert, damit er nach dem Abwählen aller Perioden nicht wieder auftaucht.
   let periods: string[];
-  if (selection.mode === 'custom') {
-    const { start_date, end_date } = selection.custom;
-    periods = isRangeValid(selection.custom)
-      ? periodsInRange(mode, parseIsoDate(start_date), parseIsoDate(end_date)).map((p) => p.key)
-      : [];
-  } else {
+  if (selection.periods.length > 0) {
     periods = convertSelection(selection.grain, mode, selection.periods);
+  } else if (isRangeValid(selection.custom)) {
+    const { start_date, end_date } = selection.custom;
+    periods = periodsInRange(mode, parseIsoDate(start_date), parseIsoDate(end_date)).map((p) => p.key);
+  } else {
+    periods = [periodOf(mode, today).key];
   }
-  if (periods.length === 0) periods = [periodOf(mode, today).key];
-  return { ...selection, mode, grain: mode, periods };
+  return { ...selection, mode, grain: mode, periods, custom: EMPTY_SELECTION.custom };
 }
 
 /** Ergebnis für `ReportFilter.date_ranges`. */
