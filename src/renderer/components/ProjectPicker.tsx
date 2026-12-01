@@ -31,8 +31,10 @@ const ProjectStatusBadge: React.FC<{ project: Project; id?: string }> = ({ proje
 };
 
 const HighlightedText: React.FC<{ text: string; query: string }> = ({ text, query }) => {
-  const index = query ? text.toLowerCase().indexOf(query) : -1;
-  if (index < 0) return <>{text}</>;
+  const lowerText = text.toLowerCase();
+  const index = query ? lowerText.indexOf(query) : -1;
+  // Lowercasing can change the length (e.g. "İ"), the index would not fit the original text
+  if (index < 0 || lowerText.length !== text.length) return <>{text}</>;
 
   const end = index + query.length;
   return (
@@ -152,7 +154,14 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
     const hasModifier = getModifierKey(e.nativeEvent);
 
     if (e.key === 'Enter') {
-      if (hasModifier) return; // submits the form
+      if (hasModifier) {
+        if (!isOpen) return; // submits the form
+        // The dialog would submit the previously selected project, so apply the active one first
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat && activeProject) select(activeProject.id);
+        return;
+      }
       e.preventDefault();
       if (!isOpen) open();
       else if (activeProject) select(activeProject.id);
@@ -183,7 +192,7 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
       close();
     } else if (hasModifier && e.key.toLowerCase() === 'd') {
       e.preventDefault();
-      if (activeProject) onToggleFavorite(activeProject);
+      if (activeProject && !e.repeat) onToggleFavorite(activeProject);
     }
   };
 

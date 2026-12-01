@@ -98,6 +98,8 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Escape cancels a composition, and holding it must not close several layers at once
+        if (event.isComposing || event.repeat) return;
         if (viewingInvoice) {
           setViewingInvoice(null);
         } else if (showModal) {
@@ -142,7 +144,9 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Enter' && getModifierKey(event)) {
+        if (event.isComposing) return;
         event.preventDefault();
+        if (event.repeat) return;
         handleSubmit(new Event('submit') as any);
       }
     };
@@ -293,12 +297,12 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   };
 
   const handleOverlayMouseDown = (e: React.MouseEvent) => {
-    // Track if mousedown was on the overlay
-    if (e.target === e.currentTarget) {
-      (e.currentTarget as HTMLElement).dataset.mousedownOnOverlay = 'true';
-    } else {
-      (e.currentTarget as HTMLElement).dataset.mousedownOnOverlay = 'false';
-    }
+    // Track if mousedown was on the overlay. With an open project picker, the click only closes
+    // the picker (its blur follows this event)
+    const overlay = e.currentTarget as HTMLElement;
+    overlay.dataset.mousedownOnOverlay = String(
+      e.target === overlay && !overlay.querySelector('.project-picker.open')
+    );
   };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
