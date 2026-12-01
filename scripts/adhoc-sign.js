@@ -28,6 +28,11 @@ module.exports = async function adhocSign(context) {
   );
 
   console.log(`  • ad-hoc signing  app=${appPath}`);
-  execFileSync('codesign', ['--force', '--deep', '--sign', '-', appPath], { stdio: 'inherit' });
+  // codesign rejects bundles with Finder metadata or resource forks, e.g. from synced folders.
+  execFileSync(
+    'codesign',
+    ['--force', '--deep', '--strip-disallowed-xattrs', '--sign', '-', appPath],
+    { stdio: 'inherit' }
+  );
   execFileSync('codesign', ['--verify', '--deep', '--strict', appPath], { stdio: 'inherit' });
 };
