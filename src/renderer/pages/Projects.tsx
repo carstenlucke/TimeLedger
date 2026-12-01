@@ -24,6 +24,7 @@ const Projects: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const pendingFavorites = useRef<Set<number>>(new Set());
   const [formData, setFormData] = useState<ProjectInput>({
     name: '',
     hourly_rate: undefined,
@@ -184,6 +185,10 @@ const Projects: React.FC = () => {
   };
 
   const handleToggleFavorite = async (project: Project) => {
+    // Overlapping updates of one project would roll back to each other's state
+    if (pendingFavorites.current.has(project.id)) return;
+    pendingFavorites.current.add(project.id);
+
     const previous = project.is_favorite;
     const next = previous ? 0 : 1;
     const applyFavorite = (value: number) =>
@@ -196,6 +201,8 @@ const Projects: React.FC = () => {
       console.error('Failed to update favorite:', error);
       applyFavorite(previous);
       showNotification(t.notifications.saveFailed, 'error');
+    } finally {
+      pendingFavorites.current.delete(project.id);
     }
   };
 

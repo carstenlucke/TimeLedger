@@ -51,6 +51,7 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   const [dateTo, setDateTo] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const pendingFavorites = useRef<Set<number>>(new Set());
   const [selectedEntries, setSelectedEntries] = useState<Set<number>>(new Set());
   const [formData, setFormData] = useState<TimeEntryInput>({
     project_id: 0,
@@ -269,6 +270,10 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
 
   // No loadData() here: its loading state would replace the open dialog
   const handleToggleFavorite = async (project: Project) => {
+    // Overlapping updates of one project would roll back to each other's state
+    if (pendingFavorites.current.has(project.id)) return;
+    pendingFavorites.current.add(project.id);
+
     const previous = project.is_favorite;
     const next = previous ? 0 : 1;
     const applyFavorite = (value: number) =>
@@ -281,6 +286,8 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
       console.error('Failed to update favorite:', error);
       applyFavorite(previous);
       showNotification(t.notifications.saveFailed, 'error');
+    } finally {
+      pendingFavorites.current.delete(project.id);
     }
   };
 
