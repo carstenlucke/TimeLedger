@@ -143,6 +143,7 @@ export const en = {
     selectCustomer: 'Select Customer',
     createNew: 'Create New Customer',
     selectOrCreate: 'Select existing customer or create new',
+    removeFromProject: 'Remove customer from project',
   },
 
   // Time Entries

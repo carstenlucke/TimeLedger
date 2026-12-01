@@ -145,6 +145,7 @@ export const de: TranslationKeys = {
     selectCustomer: 'Kunde auswählen',
     createNew: 'Neuen Kunden erstellen',
     selectOrCreate: 'Bestehenden Kunden auswählen oder neu erstellen',
+    removeFromProject: 'Kunde vom Projekt entfernen',
   },
 
   // Time Entries

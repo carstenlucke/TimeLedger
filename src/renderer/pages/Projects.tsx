@@ -230,6 +230,18 @@ const Projects: React.FC = () => {
     setShowNewCustomerForm(false);
   };
 
+  // The customer that saving the form results in
+  const formCustomerId = formData.customer_id === undefined ? editingProject?.customer_id : formData.customer_id;
+
+  const handleRemoveCustomer = () => {
+    setFormData({ ...formData, customer_id: null, client_name: '' });
+    setCustomerSearch('');
+    setShowCustomerDropdown(false);
+    setShowNewCustomerForm(false);
+  };
+
+  const resetCustomerSearch = () => setCustomerSearch(getCustomerNameById(formCustomerId));
+
   const handleCreateNewCustomer = async () => {
     if (!customerSearch.trim()) {
       showNotification(t.customers.customerName + ' is required', 'error');
@@ -256,7 +268,7 @@ const Projects: React.FC = () => {
     return customers.filter(c => c.name.toLowerCase().includes(query));
   };
 
-  const getCustomerNameById = (customerId?: number): string => {
+  const getCustomerNameById = (customerId?: number | null): string => {
     if (!customerId) return '';
     const customer = customers.find(c => c.id === customerId);
     return customer?.name || '';
@@ -338,7 +350,7 @@ const Projects: React.FC = () => {
     const haystack = [
       project.name,
       project.client_name || '',
-      project.hourly_rate !== undefined ? String(project.hourly_rate) : '',
+      project.hourly_rate != null ? String(project.hourly_rate) : '',
     ].join(' ').toLowerCase();
     return haystack.includes(query);
   });
@@ -520,9 +532,13 @@ const Projects: React.FC = () => {
                       setCustomerSearch(e.target.value);
                       setShowCustomerDropdown(true);
                       setShowNewCustomerForm(false);
-                      // Clear selection if user types
-                      if (formData.customer_id) {
-                        setFormData({ ...formData, customer_id: undefined, client_name: '' });
+                      // An emptied field removes the customer, an unfinished search must not
+                      if (formData.customer_id !== null && formCustomerId) {
+                        setFormData(
+                          e.target.value.trim()
+                            ? { ...formData, customer_id: undefined, client_name: undefined }
+                            : { ...formData, customer_id: null, client_name: '' }
+                        );
                       }
                     }}
                     onFocus={() => setShowCustomerDropdown(true)}
@@ -587,11 +603,24 @@ const Projects: React.FC = () => {
                           + {t.customers.createNew}: "{customerSearch}"
                         </div>
                       )}
+                      {(formCustomerId || formData.client_name) && (
+                        <div
+                          onClick={handleRemoveCustomer}
+                          style={{
+                            padding: '8px 12px',
+                            cursor: 'pointer',
+                            color: 'var(--accent-red)',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--hover-overlay)')}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                        >
+                          {t.customers.removeFromProject}
+                        </div>
+                      )}
                       <div
                         onClick={() => {
                           setShowCustomerDropdown(false);
-                          setCustomerSearch('');
-                          setFormData({ ...formData, customer_id: undefined, client_name: '' });
+                          resetCustomerSearch();
                         }}
                         style={{
                           padding: '8px 12px',
@@ -626,7 +655,7 @@ const Projects: React.FC = () => {
                         className="btn btn-secondary btn-sm"
                         onClick={() => {
                           setShowNewCustomerForm(false);
-                          setCustomerSearch('');
+                          resetCustomerSearch();
                         }}
                       >
                         {t.common.cancel}
@@ -643,11 +672,11 @@ const Projects: React.FC = () => {
                   id="hourly_rate"
                   step="0.01"
                   min="0"
-                  value={formData.hourly_rate || ''}
+                  value={formData.hourly_rate ?? ''}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      hourly_rate: e.target.value ? parseFloat(e.target.value) : undefined,
+                      hourly_rate: e.target.value ? parseFloat(e.target.value) : null,
                     })
                   }
                 />
