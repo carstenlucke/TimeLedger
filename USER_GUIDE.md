@@ -253,8 +253,8 @@ Reports can be filtered by:
 - Each contiguous block is listed below the grid and can be removed there
 - The report contains one combined total for all selected periods
 - Calendar weeks follow ISO 8601 (Monday to Sunday) and belong to the month and year of their Thursday
-- When switching modes, the selection is carried over
-- With the keyboard, the arrow keys move between periods and Space or Enter selects
+- When switching modes, the selection is carried over. Gaps are kept when you look at Exact dates and go back without changing a date
+- With the keyboard, the Left and Right arrow keys move between periods and Space or Enter selects
 
 ### Report Contents
 
@@ -277,7 +277,7 @@ Generated reports include:
 
 ### Export Formats
 
-Reports can be exported in two formats:
+Reports can be exported in two formats. If you change a filter after generating a report, generate it again before exporting.
 
 **CSV (Comma-Separated Values):**
 - Spreadsheet-compatible format
