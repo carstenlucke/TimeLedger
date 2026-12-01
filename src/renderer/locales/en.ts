@@ -143,6 +143,7 @@ export const en = {
     selectCustomer: 'Select Customer',
     createNew: 'Create New Customer',
     selectOrCreate: 'Select existing customer or create new',
+    removeFromProject: 'Remove customer from project',
   },
 
   // Time Entries
@@ -386,6 +387,17 @@ export const en = {
     manualInput: 'Manual input',
     minutesLabel: 'minutes',
   },
+  projectPicker: {
+    searchPlaceholder: 'Search project or customer',
+    allProjects: 'All projects',
+    results: 'Results',
+    noMatch: 'No project found',
+    quickSelect: 'Quick select',
+    favorite: 'Favorite',
+    recent: 'Recently used',
+    addFavorite: 'Mark as favorite',
+    removeFavorite: 'Remove from favorites',
+  },
   shortcuts: {
     title: 'Keyboard Shortcuts',
     help: 'Shortcuts',
@@ -407,6 +419,7 @@ export const en = {
     focusSearch: 'Focus search field',
     addNew: 'Add new item',
     submitForm: 'Submit form',
+    toggleFavorite: 'Toggle favorite (in project picker)',
     submitFormKeys: 'CMD+ENTER',
     submitFormKeysWin: 'CTRL+ENTER',
     cmd: 'CMD',

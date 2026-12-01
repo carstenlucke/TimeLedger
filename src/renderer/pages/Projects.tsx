@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import type { Project, ProjectInput, TimeEntry, ProjectStatus, Customer } from '../../shared/types';
+import { Star } from 'lucide-react';
 import { useNotification } from '../context/NotificationContext';
 import { useI18n } from '../context/I18nContext';
 import { AppContext } from '../App';
 import { isTypingInInput, getModifierKey } from '../contexts/KeyboardShortcutContext';
+import { FavoriteStar } from '../components/FavoriteStar';
 import { useSortableData, SortableHeader, SortableColumnConfig } from '../components/SortableTable';
 
 const Projects: React.FC = () => {
@@ -22,6 +24,7 @@ const Projects: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const pendingFavorites = useRef<Set<number>>(new Set());
   const [formData, setFormData] = useState<ProjectInput>({
     name: '',
     hourly_rate: undefined,
@@ -181,6 +184,28 @@ const Projects: React.FC = () => {
     });
   };
 
+  const handleToggleFavorite = async (project: Project) => {
+    // Overlapping updates of one project would roll back to each other's state
+    if (pendingFavorites.current.has(project.id)) return;
+    pendingFavorites.current.add(project.id);
+
+    const previous = project.is_favorite;
+    const next = previous ? 0 : 1;
+    const applyFavorite = (value: number) =>
+      setProjects((prev) => prev.map((p) => (p.id === project.id ? { ...p, is_favorite: value } : p)));
+
+    applyFavorite(next);
+    try {
+      await window.api.project.update(project.id, { is_favorite: next });
+    } catch (error) {
+      console.error('Failed to update favorite:', error);
+      applyFavorite(previous);
+      showNotification(t.notifications.saveFailed, 'error');
+    } finally {
+      pendingFavorites.current.delete(project.id);
+    }
+  };
+
   const handleAddNew = () => {
     setEditingProject(null);
     setFormData({ name: '', hourly_rate: undefined, client_name: '', customer_id: undefined, status: 'active' });
@@ -204,6 +229,18 @@ const Projects: React.FC = () => {
     setShowCustomerDropdown(false);
     setShowNewCustomerForm(false);
   };
+
+  // The customer that saving the form results in
+  const formCustomerId = formData.customer_id === undefined ? editingProject?.customer_id : formData.customer_id;
+
+  const handleRemoveCustomer = () => {
+    setFormData({ ...formData, customer_id: null, client_name: '' });
+    setCustomerSearch('');
+    setShowCustomerDropdown(false);
+    setShowNewCustomerForm(false);
+  };
+
+  const resetCustomerSearch = () => setCustomerSearch(getCustomerNameById(formCustomerId));
 
   const handleCreateNewCustomer = async () => {
     if (!customerSearch.trim()) {
@@ -231,7 +268,7 @@ const Projects: React.FC = () => {
     return customers.filter(c => c.name.toLowerCase().includes(query));
   };
 
-  const getCustomerNameById = (customerId?: number): string => {
+  const getCustomerNameById = (customerId?: number | null): string => {
     if (!customerId) return '';
     const customer = customers.find(c => c.id === customerId);
     return customer?.name || '';
@@ -313,12 +350,21 @@ const Projects: React.FC = () => {
     const haystack = [
       project.name,
       project.client_name || '',
-      project.hourly_rate !== undefined ? String(project.hourly_rate) : '',
+      project.hourly_rate != null ? String(project.hourly_rate) : '',
     ].join(' ').toLowerCase();
     return haystack.includes(query);
   });
 
+  // Negate the flag so that the first click on the star column lists favorites first
+  const getSortValue = (project: Project, key: keyof Project) =>
+    key === 'is_favorite' ? -(project.is_favorite || 0) : project[key];
+
   const projectColumns: SortableColumnConfig<Project>[] = [
+    {
+      key: 'is_favorite',
+      label: <Star size={14} role="img" aria-label={t.projectPicker.favorite} />,
+      headerStyle: { width: '56px' },
+    },
     { key: 'name', label: t.projects.projectName },
     { key: 'client_name', label: t.projects.client },
     { key: 'hourly_rate', label: t.projects.hourlyRate },
@@ -327,7 +373,8 @@ const Projects: React.FC = () => {
 
   const { sortedItems: sortedProjects, sortConfig, handleSort } = useSortableData(
     filteredProjects,
-    { key: 'name', direction: 'asc' }
+    { key: 'name', direction: 'asc' },
+    getSortValue
   );
 
   if (isLoading) {
@@ -405,6 +452,13 @@ const Projects: React.FC = () => {
                 <tbody>
                   {sortedProjects.map((project) => (
                     <tr key={project.id} onDoubleClick={() => handleEdit(project)}>
+                      <td className="favorite-cell">
+                        <FavoriteStar
+                          isFavorite={!!project.is_favorite}
+                          projectName={project.name}
+                          onToggle={() => handleToggleFavorite(project)}
+                        />
+                      </td>
                       <td>
                         <span
                           onClick={() => handleProjectClick(project)}
@@ -478,9 +532,13 @@ const Projects: React.FC = () => {
                       setCustomerSearch(e.target.value);
                       setShowCustomerDropdown(true);
                       setShowNewCustomerForm(false);
-                      // Clear selection if user types
-                      if (formData.customer_id) {
-                        setFormData({ ...formData, customer_id: undefined, client_name: '' });
+                      // An emptied field removes the customer, an unfinished search must not
+                      if (formData.customer_id !== null && formCustomerId) {
+                        setFormData(
+                          e.target.value.trim()
+                            ? { ...formData, customer_id: undefined, client_name: undefined }
+                            : { ...formData, customer_id: null, client_name: '' }
+                        );
                       }
                     }}
                     onFocus={() => setShowCustomerDropdown(true)}
@@ -545,11 +603,24 @@ const Projects: React.FC = () => {
                           + {t.customers.createNew}: "{customerSearch}"
                         </div>
                       )}
+                      {(formCustomerId || formData.client_name) && (
+                        <div
+                          onClick={handleRemoveCustomer}
+                          style={{
+                            padding: '8px 12px',
+                            cursor: 'pointer',
+                            color: 'var(--accent-red)',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--hover-overlay)')}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                        >
+                          {t.customers.removeFromProject}
+                        </div>
+                      )}
                       <div
                         onClick={() => {
                           setShowCustomerDropdown(false);
-                          setCustomerSearch('');
-                          setFormData({ ...formData, customer_id: undefined, client_name: '' });
+                          resetCustomerSearch();
                         }}
                         style={{
                           padding: '8px 12px',
@@ -584,7 +655,7 @@ const Projects: React.FC = () => {
                         className="btn btn-secondary btn-sm"
                         onClick={() => {
                           setShowNewCustomerForm(false);
-                          setCustomerSearch('');
+                          resetCustomerSearch();
                         }}
                       >
                         {t.common.cancel}
@@ -601,11 +672,11 @@ const Projects: React.FC = () => {
                   id="hourly_rate"
                   step="0.01"
                   min="0"
-                  value={formData.hourly_rate || ''}
+                  value={formData.hourly_rate ?? ''}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      hourly_rate: e.target.value ? parseFloat(e.target.value) : undefined,
+                      hourly_rate: e.target.value ? parseFloat(e.target.value) : null,
                     })
                   }
                 />

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
-import type { TimeEntry, TimeEntryInput, Project, Invoice, InvoiceWithEntries } from '../../shared/types';
+import React, { useState, useEffect, useContext, useMemo, useRef } from 'react';
+import type { TimeEntry, TimeEntryInput, Project, Customer, Invoice, InvoiceWithEntries } from '../../shared/types';
 import { useNotification } from '../context/NotificationContext';
 import { useI18n } from '../context/I18nContext';
 import { Copy } from 'lucide-react';
@@ -7,7 +7,9 @@ import { AppContext } from '../App';
 import { isTypingInInput, getModifierKey } from '../contexts/KeyboardShortcutContext';
 import { LocalizedDateInput } from '../components/LocalizedDateInput';
 import { DurationPicker } from '../components/DurationPicker';
+import { ProjectPicker } from '../components/ProjectPicker';
 import { useSortableData, SortableHeader, SortableColumnConfig } from '../components/SortableTable';
+import { toIsoDate } from '../utils/dates';
 
 interface TimeEntriesProps {
   initialProjectFilter?: number;
@@ -19,12 +21,26 @@ type TimeEntryRow = TimeEntry & {
   project_name: string;
 };
 
+/** Distinct existing projects, most recently created entry first (ids reflect creation order) */
+const getRecentProjectIds = (entries: TimeEntry[], projects: Project[]): number[] => {
+  const existingIds = new Set(projects.map((project) => project.id));
+  const projectIds = [...entries]
+    .sort((a, b) => b.id - a.id)
+    .map((entry) => entry.project_id)
+    .filter((projectId) => existingIds.has(projectId));
+  return [...new Set(projectIds)];
+};
+
+const getDefaultProjectId = (recentProjectIds: number[], projects: Project[]): number =>
+  recentProjectIds[0] ?? projects[0]?.id ?? 0;
+
 const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initialEntryId, initialOpenNew }) => {
   const { showNotification, showConfirmation } = useNotification();
   const { t, formatCurrency, formatDate } = useI18n();
   const { navigateToPage } = useContext(AppContext);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [viewingInvoice, setViewingInvoice] = useState<InvoiceWithEntries | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -36,15 +52,19 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   const [dateTo, setDateTo] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const pendingFavorites = useRef<Set<number>>(new Set());
   const [selectedEntries, setSelectedEntries] = useState<Set<number>>(new Set());
   const [formData, setFormData] = useState<TimeEntryInput>({
     project_id: 0,
-    date: new Date().toISOString().split('T')[0],
+    date: toIsoDate(new Date()),
     start_time: '',
     end_time: '',
     duration_minutes: undefined,
     description: '',
   });
+
+  const recentProjectIds = useMemo(() => getRecentProjectIds(entries, projects), [entries, projects]);
+  const defaultProjectId = getDefaultProjectId(recentProjectIds, projects);
 
   useEffect(() => {
     loadData();
@@ -80,6 +100,8 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Escape cancels a composition, and holding it must not close several layers at once
+        if (event.isComposing || event.repeat) return;
         if (viewingInvoice) {
           setViewingInvoice(null);
         } else if (showModal) {
@@ -110,13 +132,13 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'n' && getModifierKey(event) && !showModal && !viewingInvoice) {
         event.preventDefault();
-        handleAddNew();
+        if (!isLoading) handleAddNew();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showModal, viewingInvoice]);
+  }, [showModal, viewingInvoice, projects, entries, isLoading]);
 
   // CMD+ENTER / CTRL+ENTER to submit form in modal
   useEffect(() => {
@@ -124,7 +146,9 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Enter' && getModifierKey(event)) {
+        if (event.isComposing) return;
         event.preventDefault();
+        if (event.repeat) return;
         handleSubmit(new Event('submit') as any);
       }
     };
@@ -136,18 +160,25 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const [entriesData, projectsData, invoicesData] = await Promise.all([
+      const [entriesData, projectsData, invoicesData, customersData] = await Promise.all([
         window.api.timeEntry.getAll(),
         window.api.project.getAll(),
         window.api.invoice.getAll(),
+        // Customers only enrich the project picker and must not block the entries
+        window.api.customer.getAll().catch((error) => {
+          console.error('Failed to load customers:', error);
+          return [];
+        }),
       ]);
       setEntries(entriesData);
       setProjects(projectsData);
       setInvoices(invoicesData);
+      setCustomers(customersData);
 
       // Set default project if available
       if (projectsData.length > 0 && formData.project_id === 0) {
-        setFormData((prev) => ({ ...prev, project_id: projectsData[0].id }));
+        const initialProjectId = getDefaultProjectId(getRecentProjectIds(entriesData, projectsData), projectsData);
+        setFormData((prev) => ({ ...prev, project_id: initialProjectId }));
       }
     } catch (error) {
       console.error('Failed to load data:', error);
@@ -197,8 +228,8 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
 
   const resetForm = () => {
     setFormData({
-      project_id: projects.length > 0 ? projects[0].id : 0,
-      date: new Date().toISOString().split('T')[0],
+      project_id: defaultProjectId,
+      date: toIsoDate(new Date()),
       start_time: '',
       end_time: '',
       duration_minutes: undefined,
@@ -238,6 +269,29 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
     });
   };
 
+  // No loadData() here: its loading state would replace the open dialog
+  const handleToggleFavorite = async (project: Project) => {
+    // Overlapping updates of one project would roll back to each other's state
+    if (pendingFavorites.current.has(project.id)) return;
+    pendingFavorites.current.add(project.id);
+
+    const previous = project.is_favorite;
+    const next = previous ? 0 : 1;
+    const applyFavorite = (value: number) =>
+      setProjects((prev) => prev.map((p) => (p.id === project.id ? { ...p, is_favorite: value } : p)));
+
+    applyFavorite(next);
+    try {
+      await window.api.project.update(project.id, { is_favorite: next });
+    } catch (error) {
+      console.error('Failed to update favorite:', error);
+      applyFavorite(previous);
+      showNotification(t.notifications.saveFailed, 'error');
+    } finally {
+      pendingFavorites.current.delete(project.id);
+    }
+  };
+
   const handleAddNew = () => {
     setEditingEntry(null);
     resetForm();
@@ -251,12 +305,12 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
   };
 
   const handleOverlayMouseDown = (e: React.MouseEvent) => {
-    // Track if mousedown was on the overlay
-    if (e.target === e.currentTarget) {
-      (e.currentTarget as HTMLElement).dataset.mousedownOnOverlay = 'true';
-    } else {
-      (e.currentTarget as HTMLElement).dataset.mousedownOnOverlay = 'false';
-    }
+    // Track if mousedown was on the overlay. With an open project picker, the click only closes
+    // the picker (its blur follows this event)
+    const overlay = e.currentTarget as HTMLElement;
+    overlay.dataset.mousedownOnOverlay = String(
+      e.target === overlay && !overlay.querySelector('.project-picker.open')
+    );
   };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
@@ -817,18 +871,16 @@ const TimeEntries: React.FC<TimeEntriesProps> = ({ initialProjectFilter, initial
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label htmlFor="project_id">{t.common.project} {t.timeEntries.required}</label>
-                <select
+                <ProjectPicker
                   id="project_id"
+                  projects={projects}
+                  customers={customers}
                   value={formData.project_id}
-                  onChange={(e) => setFormData({ ...formData, project_id: parseInt(e.target.value) })}
-                  required
-                >
-                  {projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(projectId) => setFormData({ ...formData, project_id: projectId })}
+                  onToggleFavorite={handleToggleFavorite}
+                  recentProjectIds={editingEntry ? undefined : recentProjectIds}
+                  showQuickSelect={!editingEntry}
+                />
               </div>
 
               <div className="form-group">

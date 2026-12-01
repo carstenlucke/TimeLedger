@@ -145,6 +145,7 @@ export const de: TranslationKeys = {
     selectCustomer: 'Kunde auswählen',
     createNew: 'Neuen Kunden erstellen',
     selectOrCreate: 'Bestehenden Kunden auswählen oder neu erstellen',
+    removeFromProject: 'Kunde vom Projekt entfernen',
   },
 
   // Time Entries
@@ -388,6 +389,17 @@ export const de: TranslationKeys = {
     manualInput: 'Manuelle Eingabe',
     minutesLabel: 'Minuten',
   },
+  projectPicker: {
+    searchPlaceholder: 'Projekt oder Kunde suchen',
+    allProjects: 'Alle Projekte',
+    results: 'Treffer',
+    noMatch: 'Kein Projekt gefunden',
+    quickSelect: 'Schnellauswahl',
+    favorite: 'Favorit',
+    recent: 'Zuletzt verwendet',
+    addFavorite: 'Als Favorit markieren',
+    removeFavorite: 'Aus Favoriten entfernen',
+  },
   shortcuts: {
     title: 'Tastenkombinationen',
     help: 'Shortcuts',
@@ -409,6 +421,7 @@ export const de: TranslationKeys = {
     focusSearch: 'Suchfeld fokussieren',
     addNew: 'Neues Element hinzufügen',
     submitForm: 'Formular absenden',
+    toggleFavorite: 'Favorit umschalten (in der Projektauswahl)',
     submitFormKeys: 'CMD+ENTER',
     submitFormKeysWin: 'STRG+ENTER',
     cmd: 'CMD',

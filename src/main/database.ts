@@ -91,10 +91,17 @@ export class DatabaseManager {
   // Project methods
   public createProject(input: ProjectInput): Project {
     const stmt = this.db.prepare(`
-      INSERT INTO projects (name, hourly_rate, client_name, customer_id, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+      INSERT INTO projects (name, hourly_rate, client_name, customer_id, status, is_favorite, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
     `);
-    const result = stmt.run(input.name, input.hourly_rate, input.client_name, input.customer_id, input.status || 'active');
+    const result = stmt.run(
+      input.name,
+      input.hourly_rate,
+      input.client_name,
+      input.customer_id,
+      input.status || 'active',
+      input.is_favorite ?? 0
+    );
     this.bumpDataVersion();
     return this.getProjectById(result.lastInsertRowid as number)!;
   }
@@ -122,6 +129,10 @@ export class DatabaseManager {
     if (input.status !== undefined) {
       updates.push('status = ?');
       values.push(input.status);
+    }
+    if (input.is_favorite !== undefined) {
+      updates.push('is_favorite = ?');
+      values.push(input.is_favorite);
     }
 
     updates.push("updated_at = datetime('now')");

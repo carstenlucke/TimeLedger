@@ -15,10 +15,11 @@ export interface Customer {
 export interface Project {
   id: number;
   name: string;
-  hourly_rate?: number;
+  hourly_rate?: number | null;
   client_name?: string; // Deprecated: kept for backward compatibility
-  customer_id?: number;
+  customer_id?: number | null;
   status: ProjectStatus;
+  is_favorite: number;
   created_at: string;
   updated_at: string;
 }
@@ -76,12 +77,14 @@ export interface CustomerInput {
   notes?: string;
 }
 
+// On update, undefined keeps the stored value and null removes it
 export interface ProjectInput {
   name: string;
-  hourly_rate?: number;
+  hourly_rate?: number | null;
   client_name?: string; // Deprecated: kept for backward compatibility
-  customer_id?: number;
+  customer_id?: number | null;
   status?: ProjectStatus;
+  is_favorite?: number;
 }
 
 export interface TimeEntryInput {
