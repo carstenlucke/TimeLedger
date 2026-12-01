@@ -175,6 +175,7 @@ const AppContent: React.FC = () => {
             <div className="sidebar-title">
               <h1>TimeLedger</h1>
               <p>Time Tracking</p>
+              <span className="sidebar-version">v{__APP_VERSION__}</span>
             </div>
           </div>
           <GlobalSearch />
