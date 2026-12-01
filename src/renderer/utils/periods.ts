@@ -70,7 +70,7 @@ export function parseIsoDate(value: string): Date {
   return makeDate(year, month - 1, day);
 }
 
-const isIsoDate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value);
+export const isIsoDate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 /** Ein tagesgenauer Zeitraum ist vollständig, wenn beide Datumsfelder gefüllt sind. */
 export const isRangeComplete = (range: DateRange): boolean =>

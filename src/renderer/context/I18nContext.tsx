@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { translations, Locale } from '../locales';
 import type { TranslationKeys } from '../locales/en';
+import { isIsoDate, parseIsoDate } from '../utils/periods';
 
 export type { Locale };
 
@@ -50,7 +51,10 @@ export const I18nProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const formatDate = (date: string | Date): string => {
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    // Reine Datumswerte lokal deuten: new Date('YYYY-MM-DD') rechnet mit UTC und
+    // ergibt westlich davon den Vortag
+    const dateObj =
+      typeof date !== 'string' ? date : isIsoDate(date) ? parseIsoDate(date) : new Date(date);
     const localeString = locale === 'de' ? 'de-DE' : 'en-GB';
     return dateObj.toLocaleDateString(localeString);
   };
