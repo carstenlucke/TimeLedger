@@ -23,7 +23,7 @@
 - **Select several periods** at once, with gaps and across years — the report shows one combined total
 - **Shift + click** selects everything in between; clicking a quarter or month heading selects the whole group
 - Jump to the current or previous quarter, month or week with one click
-- Your selection is **carried over** when you switch between modes
+- Your selection is **carried over** when you switch between modes, adjusted to fit the new one: a coarser mode selects the surrounding periods, weeks are assigned by their Thursday, and **Exact dates** spans from the first to the last selected day, including any gaps
 - Calendar weeks follow **ISO 8601** (Monday to Sunday)
 
 ### Reliable Exports

@@ -2,7 +2,7 @@
 
 A simple desktop time tracking application for freelancers and side projects. Built with Electron, React, TypeScript, and SQLite.
 
-![TimeLedger](https://img.shields.io/badge/version-1.2.5-blue.svg)
+![TimeLedger](https://img.shields.io/github/v/release/carstenlucke/TimeLedger?label=version&color=blue)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 ## Features
